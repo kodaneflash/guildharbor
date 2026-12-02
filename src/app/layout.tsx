@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 
-import { openRunde } from "@/lib/fonts";
+import { metadataBase, siteDescription, siteTitle, socialImage } from "@/lib/site-metadata";
+import { interVariable } from "@/lib/fonts";
 
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
-  ),
-  title: {
-    default: "Outlaw — Private Community",
-    template: "%s · Outlaw",
-  },
-  description: "A members-only community forum.",
+  icons: { icon: "/outlaw-logo.png" },
+  metadataBase,
+  title: { default: siteTitle, template: "%s · OUTLAW" },
+  description: siteDescription,
+  openGraph: { type: "website", siteName: "OUTLAW", title: siteTitle, description: siteDescription, images: [socialImage] },
+  twitter: { card: "summary_large_image", title: siteTitle, description: siteDescription, images: [socialImage] },
   robots: { index: false, follow: false },
 };
 
@@ -26,7 +25,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${openRunde.variable} h-full antialiased`}
+      className={`${interVariable.variable} h-full antialiased`}
     >
       <body className="min-h-screen">
         <a

@@ -14,9 +14,9 @@ export function AnnouncementCard({ announcement, linked = true, headingLevel = 2
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div className="flex items-center gap-3">
         <span className="flex size-12 items-center justify-center rounded-full border border-border bg-page sm:size-14">
-          <Image src="/outlaw-mark.svg" alt="" width={32} height={32} />
+          <Image src="/outlaw-logo.png" alt="" width={32} height={32} />
         </span>
-        <div><p className="text-heading-md">Outlaw Team</p>
+        <div><p className="text-heading-md">OUTLAW Team</p>
           <time className="text-body-sm text-text-muted" dateTime={announcement.publishedAt.toISOString()}>
             {announcement.publishedAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" })}
           </time>

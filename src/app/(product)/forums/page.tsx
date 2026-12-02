@@ -1,19 +1,9 @@
-import { CategorySection } from "@/components/category-section";
-import { communityNotice } from "@/components/access-notice";
-import { forumCategories } from "@/db/queries/community";
-export default async function ForumsPage() {
-  const notice = await communityNotice();
-  if (notice) return notice;
-  const categories = await forumCategories();
-  return (
-    <div className="site-container space-y-7 py-8">
-      <h1 className="text-display-sm">Browse forums</h1>
-      {categories.map((category) => (
-        <CategorySection key={category.slug} category={category} />
-      ))}
-      {!categories.length && (
-        <p className="surface p-8 text-text-muted">No forums available yet.</p>
-      )}
-    </div>
-  );
+import ForumDirectory from "@/components/forum-directory";
+
+import { pageMetadata } from "@/lib/site-metadata";
+
+export const metadata = { ...pageMetadata("Forums", "/forums"), robots: { index: true, follow: true } };
+
+export default function ForumsPage() {
+  return <ForumDirectory />;
 }

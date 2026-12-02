@@ -1,24 +1,17 @@
 import { Suspense } from "react";
 
-import { ProductNavigation } from "@/components/product-navigation";
-
 import { Header } from "@/components/header";
+import { ProductNavigation } from "@/components/product-navigation";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="product-shell min-h-screen lg:pl-52">
-      <Suspense
-        fallback={<div className="h-[76px]" />}
-      >
-        <Header />
-      </Suspense>
-      <ProductNavigation />
-      <main id="main-content" className="min-h-screen pt-[76px]">
+    <ProductNavigation account={<Suspense><Header /></Suspense>}>
+      <main id="main-content" className="min-h-[calc(100dvh-3.5rem)]">
         {children}
       </main>
       <footer className="border-t border-border">
         <div className="site-container flex flex-col gap-3 py-8 text-body-xs text-text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Outlaw.</p>
+          <p>© 2026 OUTLAW.</p>
           <nav className="flex flex-wrap gap-4" aria-label="Footer">
             <a href="/privacy" className="hover:text-text">
               Privacy
@@ -29,6 +22,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
         </div>
       </footer>
-    </div>
+    </ProductNavigation>
   );
 }

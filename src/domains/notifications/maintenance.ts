@@ -55,7 +55,7 @@ export async function runMaintenance() {
     }
     // Resend's idempotency key protects retries after a provider-success/database-failure window.
     try {
-      const result = await new Resend(env.RESEND_API_KEY).emails.send({ from: env.AUTH_EMAIL_FROM, to: row.user.email, subject: "You have an Outlaw update", text: `An account update is available. Sign in to view it: ${new URL("/notifications", env.NEXT_PUBLIC_APP_URL).href}\nManage optional email notifications in your account settings.` }, { idempotencyKey: `outlaw-notice-${job.id}` });
+      const result = await new Resend(env.RESEND_API_KEY).emails.send({ from: env.AUTH_EMAIL_FROM, to: row.user.email, subject: "You have a OUTLAW update", text: `An account update is available. Sign in to view it: ${new URL("/notifications", env.NEXT_PUBLIC_APP_URL).href}\nManage optional email notifications in your account settings.` }, { idempotencyKey: `outlaw-notice-${job.id}` });
       if (result.error) throw new Error("Email provider rejected delivery");
       await database.update(notificationOutbox).set({ status: "delivered", deliveredAt: new Date(), leaseUntil: null, lastError: null }).where(eq(notificationOutbox.id, job.id)); delivered++;
     } catch {

@@ -134,6 +134,13 @@
       "when": 1790840970083,
       "tag": "0018_usdt_ethereum",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796121080649,
+      "tag": "0019_community_shoutbox",
+      "breakpoints": true
     }
   ]
 }

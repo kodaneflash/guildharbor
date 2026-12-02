@@ -13,7 +13,8 @@ import {
   forumAccessRules,
   userGroups,
 } from "@/db/schema";
-import { hasCommunityAccess } from "@/lib/community-access";
+import { canBrowseCommunity } from "@/lib/membership";
+import { communityAccessMode } from "@/lib/community-access";
 
 export const getSession = cache(async () =>
   auth ? auth.api.getSession({ headers: await headers() }) : null,
@@ -48,8 +49,8 @@ export const getAccess = cache(async () => {
   return {
     session,
     user,
-    allowed: hasCommunityAccess(user),
-    permissions: assigned.flatMap((role) => role.permissions),
+    allowed: canBrowseCommunity(user, communityAccessMode()),
+    permissions: user.emailVerified ? assigned.flatMap((role) => role.permissions) : [],
   };
 });
 export async function requireSession() {
@@ -84,7 +85,7 @@ export async function canAccessForum(
     .innerJoin(categories, eq(categories.id, forums.categoryId))
     .where(and(eq(forums.id, forumId), eq(categories.isVisible, true)))
     .limit(1);
-  if (!forum) return false;
+  if (!forum || (!access.user.emailVerified && (operation !== "read" || forum.isPrivate))) return false;
   if (access.permissions.includes("admin.manage")) return true;
   if (
     operation !== "read" &&

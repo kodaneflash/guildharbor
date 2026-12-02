@@ -1,12 +1,15 @@
 "use client";
 
+import { postAuthPath } from "@/lib/return-path";
+
 import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
+import "./outlaw/entry.css";
 import { useActionState, useState } from "react";
 
 import { UsernameField } from "@/components/username-field";
 import { Turnstile } from "@/components/turnstile";
-import { PendingReview } from "@/components/access-notice-client";
 import { TelegramBadge } from "@/components/telegram-badge";
 import { authClient } from "@/lib/auth-client";
 
@@ -31,14 +34,11 @@ type SignUpFormProps = SocialProviderConfiguration & {
 };
 
 export function SignUpForm({
-  requiresApproval = true,
   returnTo = "/",
   isConfigured,
-  isGoogleConfigured,
 }: SignUpFormProps) {
   const [token, setToken] = useState("");
   const [attempt, setAttempt] = useState(0);
-  const [registered, setRegistered] = useState<string | null>(null);
   async function signUp(_: AuthState, formData: FormData): Promise<AuthState> {
     const username = String(formData.get("username") ?? "");
     const email = String(formData.get("email") ?? "");
@@ -60,33 +60,15 @@ export function SignUpForm({
     setAttempt((value) => value + 1);
     if (!response.ok)
       return { status: "error", message: await parseError(response) };
-    setRegistered(email);
-    return {
-      status: "success",
-      message: "Check your email for a verification code.",
-    };
+    window.location.assign(postAuthPath(returnTo));
+    return { status: "success", message: "Account created." };
   }
 
   const [state, action, isPending] = useActionState(signUp, initialState);
-  if (registered)
-    return (
-      <div className="site-container space-y-4 py-12">
-        {requiresApproval ? <PendingReview /> : <section className="surface mx-auto max-w-xl space-y-4 p-7"><h1 className="text-heading-xl">Verify your email</h1><p>Verify your email, then sign in to join the community.</p></section>}
-        <p className="text-center">
-          <Link
-            className="button-primary"
-            href={`/verify-email?email=${encodeURIComponent(registered)}&returnTo=${encodeURIComponent(returnTo)}`}
-          >
-            Verify your email
-          </Link>
-        </p>
-      </div>
-    );
   return (
-    <AuthCard
-      title="Create your account"
-      description="A verified email and unique username are required."
-    >
+    <div className="outlaw-entry"><section className="outlaw-box">
+      <Image src="/outlaw-logo.png" alt="" width={56} height={42}/>
+      <h1>Create your Outlaw account</h1>
       <form action={action} className="space-y-4">
         <UsernameField />
         <AuthField
@@ -100,7 +82,6 @@ export function SignUpForm({
           name="password"
           type="password"
           autoComplete="new-password"
-          minLength={12}
           maxLength={128}
         />
         <Turnstile onToken={setToken} attempt={attempt} />
@@ -118,20 +99,13 @@ export function SignUpForm({
           account
         </button>
       </form>
-      <SocialButtons
-        isGoogleConfigured={isConfigured && isGoogleConfigured}
-        returnTo={returnTo}
-        verb="Continue"
-        token={token}
-        onAttempt={() => setAttempt((value) => value + 1)}
-      />
       <p className="text-center text-body-xs text-text-muted">
         Already a member?{" "}
         <Link href={`/sign-in?returnTo=${encodeURIComponent(returnTo)}`} className="font-semibold text-category">
           Sign in
         </Link>
       </p>
-    </AuthCard>
+    </section></div>
   );
 }
 
@@ -151,7 +125,7 @@ export function SignInForm({
     const result = await authClient.signIn.email({
       email,
       password,
-      callbackURL: returnTo,
+      callbackURL: postAuthPath(returnTo),
     });
     if (result.error)
       return { status: "error", message: "Email or password is incorrect." };
@@ -164,7 +138,7 @@ export function SignInForm({
         status: "success",
         message: "Continue with two-factor verification.",
       };
-    window.location.assign(returnTo);
+    window.location.assign(postAuthPath(returnTo));
     return { status: "success", message: "Signed in." };
   }
 
@@ -217,86 +191,6 @@ export function SignInForm({
   );
 }
 
-export function VerifyEmailForm({
-  isConfigured,
-  email,
-  returnTo = "/",
-}: {
-  isConfigured: boolean;
-  email: string;
-  returnTo?: string;
-}) {
-  async function verify(_: AuthState, formData: FormData): Promise<AuthState> {
-    const otp = String(formData.get("otp") ?? "");
-    const response = await fetch("/api/auth/email-otp/verify-email", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, otp }),
-    });
-    if (!response.ok)
-      return { status: "error", message: await parseError(response) };
-    window.location.assign(returnTo);
-    return { status: "success", message: "Email verified." };
-  }
-  const [state, action, isPending] = useActionState(verify, initialState);
-  const [resendState, resendAction, resending] = useActionState(
-    async (): Promise<AuthState> => {
-      const response = await fetch(
-        "/api/auth/email-otp/send-verification-otp",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, type: "email-verification" }),
-        },
-      );
-      return response.ok
-        ? {
-            status: "success",
-            message: "A new verification code has been requested.",
-          }
-        : { status: "error", message: await parseError(response) };
-    },
-    initialState,
-  );
-  return (
-    <AuthCard
-      title="Verify your email"
-      description={`Enter the six-digit code sent to ${email || "your email"}.`}
-    >
-      <form action={action} className="space-y-4">
-        <AuthField
-          label="Verification code"
-          name="otp"
-          inputMode="numeric"
-          pattern="[0-9]{6}"
-          minLength={6}
-          maxLength={6}
-        />
-        <Status state={state} isConfigured={isConfigured} />
-        <button
-          className="button-primary w-full"
-          disabled={!isConfigured || !email || isPending}
-        >
-          {isPending && <LoaderCircle className="size-4 animate-spin" />} Verify
-          email
-        </button>
-      </form>
-      <form action={resendAction}>
-        <button
-          className="button-secondary w-full"
-          disabled={!isConfigured || !email || resending}
-        >
-          Resend verification code
-        </button>
-        <Status state={resendState} isConfigured={isConfigured} />
-      </form>
-      <p className="text-center text-body-xs text-text-muted">
-        Codes expire after five minutes and allow three attempts.
-      </p>
-    </AuthCard>
-  );
-}
-
 type SocialButtonsProps = SocialProviderConfiguration & {
   returnTo?: string;
   verb: "Continue" | "Sign in";
@@ -320,7 +214,7 @@ function SocialButtons({
   async function startSocialSignIn(provider: "google") {
     const result = await authClient.signIn.social({
       provider,
-      callbackURL: `/onboarding/username?returnTo=${encodeURIComponent(returnTo)}`,
+      callbackURL: postAuthPath(returnTo),
       newUserCallbackURL: `/onboarding/username?returnTo=${encodeURIComponent(returnTo)}`,
       errorCallbackURL: "/sign-in?error=oauth",
       fetchOptions: { headers: { "x-turnstile-token": token ?? socialToken } },

@@ -95,7 +95,7 @@ export function CatalogRows({ rows, viewerId }: { rows: Awaited<ReturnType<typeo
                   href={`/sellers/${username}`}
                   aria-label={`View seller ${sellerName}`}
                 >
-                  <UserAvatar seed={sellerName} src={sellerAvatar ?? undefined} size="sm" />
+                  <UserAvatar userId={listing.sellerId} src={sellerAvatar ?? undefined} size="sm" />
                   <span className="w-full truncate">{sellerName}</span>
                 </Link>
               </div>

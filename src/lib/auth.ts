@@ -3,6 +3,7 @@ import "server-only";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
+import { appSegments } from "@/lib/profile-path";
 import { usernameSchema } from "@/lib/validation";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { nextCookies } from "better-auth/next-js";
@@ -45,7 +46,7 @@ function createAuth() {
   };
 
   return betterAuth({
-    appName: "Outlaw",
+    appName: "OUTLAW",
     baseURL: env.BETTER_AUTH_URL || env.NEXT_PUBLIC_APP_URL,
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(database, {
@@ -55,8 +56,8 @@ function createAuth() {
     }),
     emailAndPassword: {
       enabled: true,
-      requireEmailVerification: true,
-      minPasswordLength: 12,
+      requireEmailVerification: false,
+      minPasswordLength: 1,
       maxPasswordLength: 128,
     },
     emailVerification: {
@@ -80,7 +81,7 @@ function createAuth() {
             message: "Sign in with your password or social provider.",
           });
         if (ctx.path === "/sign-up/email") {
-          if (!usernameSchema.safeParse(ctx.body?.username).success)
+          if (!usernameSchema.safeParse(ctx.body?.username).success || appSegments.has(String(ctx.body?.username).trim().toLowerCase()))
             throw new APIError("BAD_REQUEST", {
               message: "Choose a valid, available username.",
             });
@@ -153,7 +154,7 @@ function createAuth() {
         minUsernameLength: 3,
         maxUsernameLength: 30,
         usernameValidator(value) {
-          return usernameSchema.safeParse(value).success;
+          return usernameSchema.safeParse(value).success && !appSegments.has(value.trim().toLowerCase());
         },
         usernameNormalization(value) {
           return value.trim().toLowerCase();
@@ -166,13 +167,13 @@ function createAuth() {
         expiresIn: 300,
         allowedAttempts: 3,
         storeOTP: "hashed",
-        sendVerificationOnSignUp: true,
+        sendVerificationOnSignUp: false,
         overrideDefaultEmailVerification: true,
         disableSignUp: true,
         rateLimit: { window: 60, max: 3 },
       }),
       twoFactor({
-        issuer: "Outlaw",
+        issuer: "OUTLAW",
         backupCodeOptions: {
           amount: 10,
           length: 12,

@@ -30,17 +30,7 @@ export async function communityNotice() {
         </section>
       ) : (
         <div className="space-y-4">
-          {requiresApproval && user.emailVerified && user.username ? <PendingReview /> : <section className="surface mx-auto max-w-xl p-7"><h1 className="text-heading-xl">Complete your registration</h1><p>Verify your email and choose a unique username to continue.</p></section>}
-          {!user.emailVerified && (
-            <p className="text-center">
-              <Link
-                className="text-category"
-                href={`/verify-email?email=${encodeURIComponent(user.email)}`}
-              >
-                Verify your email
-              </Link>
-            </p>
-          )}
+          {requiresApproval && user.membershipStatus === "pending" && user.username ? <PendingReview /> : <section className="surface mx-auto max-w-xl p-7"><h1 className="text-heading-xl">Complete your registration</h1><p>Choose a unique username to continue.</p></section>}
           {!user.username && (
             <p className="text-center">
               <Link className="text-category" href="/onboarding/username">

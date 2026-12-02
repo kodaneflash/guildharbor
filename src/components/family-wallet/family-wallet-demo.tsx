@@ -1,5 +1,7 @@
 "use client";
 
+import { postAuthPath } from "@/lib/return-path";
+
 import { ChevronLeft, Plus } from "lucide-react";
 import {
   AnimatePresence,
@@ -89,7 +91,7 @@ export function FamilyWalletDemo({ isConfigured, isGoogleConfigured, returnTo }:
   async function handlePasswordSignIn(password: string) {
     setIsPending(true);
     setStatus("");
-    const result = await authClient.signIn.email({ email, password, callbackURL: returnTo });
+    const result = await authClient.signIn.email({ email, password, callbackURL: postAuthPath(returnTo) });
     setIsPending(false);
     if (result.error) {
       if (result.error.code === "EMAIL_NOT_VERIFIED") {
@@ -110,7 +112,7 @@ export function FamilyWalletDemo({ isConfigured, isGoogleConfigured, returnTo }:
       return;
     }
     if ("twoFactorRedirect" in result.data && result.data.twoFactorRedirect) return;
-    window.location.assign(returnTo);
+    window.location.assign(postAuthPath(returnTo));
   }
   async function handleVerifyEmail(code: string) {
     setIsPending(true);
@@ -125,14 +127,14 @@ export function FamilyWalletDemo({ isConfigured, isGoogleConfigured, returnTo }:
       setStatus("Unable to verify that code. Check it and try again.");
       return;
     }
-    window.location.assign(returnTo);
+    window.location.assign(postAuthPath(returnTo));
   }
   async function handleGoogleSignIn() {
     setIsPending(true);
     setStatus("");
     const result = await authClient.signIn.social({
       provider: "google",
-      callbackURL: `/onboarding/username?returnTo=${encodeURIComponent(returnTo)}`,
+      callbackURL: postAuthPath(returnTo),
       newUserCallbackURL: `/onboarding/username?returnTo=${encodeURIComponent(returnTo)}`,
       errorCallbackURL: "/sign-in?error=oauth",
       fetchOptions: { headers: { "x-turnstile-token": googleToken } },

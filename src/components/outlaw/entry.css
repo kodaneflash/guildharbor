@@ -1,0 +1,160 @@
+.outlaw-entry,
+.outlaw-welcome {
+  font:
+    400 14px/1.5 var(--font-inter);
+  color: #e2e3e5;
+  background: #09090b;
+  min-height: 100dvh;
+}
+.outlaw-entry {
+  display: grid;
+  place-items: center;
+  padding: 48px 20px;
+  background: linear-gradient(#111212, #09090a 50%);
+}
+.outlaw-box {
+  width: min(100%, 288px);
+  display: grid;
+  text-align: center;
+}
+.outlaw-box > img {
+  height: 42px;
+  width: auto;
+  justify-self: center;
+  margin-bottom: 36px;
+}
+.outlaw-box h1 {
+  font-size: 18px;
+  line-height: 21px;
+  font-weight: 500;
+  margin: 0 0 24px;
+}
+.outlaw-box form,
+.outlaw-methods {
+  display: grid;
+  gap: 24px;
+}
+.outlaw-methods {
+  gap: 16px;
+}
+.outlaw-box label,
+.outlaw-welcome label {
+  display: grid;
+  text-align: left;
+  gap: 10px;
+  color: #77787b;
+}
+.outlaw-box input,
+.outlaw-welcome input,
+.outlaw-welcome select {
+  padding: 0 12px;
+  color: #e2e3e5;
+  background: #111212;
+  border: 1px solid #303031;
+  border-radius: 12px;
+  height: 44px;
+  width: 100%;
+}
+.outlaw-box button,
+.outlaw-welcome button {
+  background: #1b1b1c;
+  border: 0.5px solid #ffffff0d;
+  border-radius: 30px;
+  min-height: 44px;
+  padding: 0 18px;
+  color: #e2e3e5;
+  cursor: pointer;
+}
+.outlaw-box .outlaw-google {
+  background: #606bcc;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+.outlaw-box button:disabled,
+.outlaw-welcome button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.outlaw-box > p {
+  margin-top: 32px;
+  color: #949597;
+}
+.outlaw-box a {
+  color: #e2e3e5;
+}
+.outlaw-welcome {
+  display: grid;
+  place-items: center;
+  --bg: #09090b;
+  --border: #303031;
+  --form-muted: #949597;
+  --form-value: #e2e3e5;
+  --form-label: #555658;
+  --muted: #949597;
+  --surface-text: #fff;
+}
+.outlaw-welcome .entry-surface {
+  width: min(100%, 400px);
+}
+.outlaw-welcome h1 {
+  font-size: 24px;
+}
+.outlaw-welcome fieldset,
+.outlaw-welcome form {
+  display: grid;
+  gap: 20px;
+}
+.outlaw-welcome header p {
+  color: #949597;
+}
+.outlaw-prefix {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid #303031;
+  background: #111212;
+  padding-left: 12px;
+  border-radius: 12px;
+}
+.outlaw-prefix input {
+  border: 0;
+  padding-left: 0;
+}
+.outlaw-welcome button[role="switch"] {
+  min-height: 0;
+  padding: 0;
+}
+.outlaw-box label {
+  font-size: 13px;
+  line-height: normal;
+  gap: 12px;
+  color: #727375;
+}
+.outlaw-entry button,
+.outlaw-entry p {
+  font-size: 13px;
+}
+.outlaw-welcome .entry-heading {
+  display: grid;
+  gap: 8px;
+}
+.outlaw-welcome h1 {
+  font-size: 20px;
+  letter-spacing: -0.16px;
+}
+.outlaw-welcome .entry-heading p {
+  font-size: 15px;
+  line-height: 23px;
+}
+.outlaw-box label {
+  color: #565658;
+}
+.outlaw-welcome {
+  --type-body: 13px;
+  --type-label: 12px;
+  --motion-panel: 180ms;
+  --border-strong: #3f4042;
+  --danger: #ed8787;
+}

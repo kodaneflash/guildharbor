@@ -1,4 +1,4 @@
-# Outlaw
+# OUTLAW
 
 Implementation status and current acceptance evidence are maintained in [roadmap.md](roadmap.md). Historical analysis is not the implementation specification.
 

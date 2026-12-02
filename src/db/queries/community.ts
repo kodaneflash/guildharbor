@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { viewerTimezone } from "@/lib/viewer-timezone";
 import {
   and,
@@ -25,48 +26,72 @@ import {
 import { canAccessForum, requireMember } from "@/lib/session";
 import type { ForumCategory, ThreadListItem } from "@/lib/domain-types";
 
-export async function availableForums(
+export const availableForums = cache(async (
   operation: "read" | "create" | "reply" = "read",
-) {
+) => {
   await requireMember();
   const rows = await createReadDatabase()
     .select({ forum: forums, category: categories })
     .from(forums)
     .innerJoin(categories, eq(categories.id, forums.categoryId))
     .where(eq(categories.isVisible, true))
-    .orderBy(asc(categories.position), asc(forums.position), asc(forums.id));
+    .orderBy(asc(categories.position), asc(categories.id), asc(forums.position), asc(forums.id));
   const allowed = await Promise.all(
     rows.map((row) => canAccessForum(row.forum.id, operation)),
   );
   return rows.filter((_, index) => allowed[index]);
-}
-export async function forumCategories(): Promise<ForumCategory[]> {
+});
+// Shared only within the current server render, after applying the viewer's ACLs.
+const readableForumGroups = cache(async () => {
   const rows = await availableForums();
-  return [
-    ...new Map(rows.map((row) => [row.category.id, row.category])).values(),
-  ].map((category) => ({
+  const groups = Map.groupBy(rows, row => row.category.id);
+  return Array.from(groups.values(), group => ({
+    category: group[0].category,
+    forums: group.map(row => row.forum),
+  }));
+});
+
+export async function forumCategories(): Promise<ForumCategory[]> {
+  const groups = await readableForumGroups();
+  const visible = groups.flatMap(group => group.forums);
+  if (!visible.length) return [];
+  const children = Map.groupBy(visible, forum => forum.parentForumId);
+  const activity = await createReadDatabase()
+    .selectDistinctOn([threads.forumId], {
+      forumId: threads.forumId, id: threads.id, slug: threads.slug,
+      title: threads.title, at: threads.latestPostAt, posterId: users.id, poster: users.username, avatar: profiles.avatarUrl,
+    })
+    .from(threads)
+    .leftJoin(users, eq(users.id, threads.latestPosterId))
+    .leftJoin(profiles, eq(profiles.userId, users.id))
+    .where(and(inArray(threads.forumId, visible.map(forum => forum.id)),
+      isNull(threads.deletedAt), ne(threads.status, "deleted")))
+    .orderBy(threads.forumId, desc(threads.latestPostAt), desc(threads.id));
+  const latestByForum = new Map(activity.map(thread => [thread.forumId, thread]));
+  const timeZone = activity.length ? await viewerTimezone() : "UTC";
+  const date = new Intl.DateTimeFormat("en-US", { timeZone, dateStyle: "medium", timeStyle: "short" });
+  return groups.map(({ category, forums }) => ({
     slug: category.slug,
     name: category.title,
     description: category.description,
-    forums: rows
-      .filter((row) => row.category.id === category.id)
-      .map(({ forum }) => ({
-        slug: forum.slug,
-        name: forum.title,
-        description: forum.description,
-        icon: forum.icon ?? "MessagesSquare",
-        accent: forum.color ?? "var(--category)",
-        threadCount: forum.threadCount,
-        postCount: forum.postCount,
-      })),
+    forums: forums.map(forum => {
+      const latest = latestByForum.get(forum.id);
+      return {
+        slug: forum.slug, name: forum.title, description: forum.description,
+        icon: forum.icon ?? "MessagesSquare", accent: forum.color ?? "var(--category)",
+        threadCount: forum.threadCount, postCount: forum.postCount,
+        subforums: children.get(forum.id)?.map(child => ({ name: child.title, slug: child.slug })),
+        latest: latest && { href: `/threads/${latest.id}/${latest.slug}`, title: latest.title, posterId: latest.posterId, poster: latest.poster, avatar: latest.avatar, at: date.format(latest.at) },
+      };
+    }),
   }));
 }
-export async function findForum(slug: string) {
+export const findForum = cache(async(slug: string) => {
   return (
     (await availableForums()).find((row) => row.forum.slug === slug)?.forum ??
     null
   );
-}
+});
 export async function communityThreads(
   options: {
     forumId?: number;
@@ -131,7 +156,7 @@ export async function communityThreads(
       title: thread.title,
       type: thread.type,
       creator: username ?? "deleted",
-      avatarSeed: username ?? "?",
+      creatorId: thread.creatorId,
       avatarUrl: avatarUrl ?? undefined,
       replies: thread.replyCount,
       views: thread.viewCount,
@@ -144,7 +169,7 @@ export async function communityThreads(
     }),
   );
 }
-export async function findThread(id: number) {
+export const findThread = cache(async(id: number) => {
   await requireMember();
   const database = createReadDatabase();
   const [thread] = await database
@@ -160,7 +185,7 @@ export async function findThread(id: number) {
     .limit(1);
   if (!thread || !(await canAccessForum(thread.forumId))) return null;
   return thread;
-}
+});
 export async function threadPosts(threadId: number, page = 1) {
   if (!(await findThread(threadId))) return [];
   return createReadDatabase()

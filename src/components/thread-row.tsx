@@ -11,7 +11,7 @@ const numberFormatter = new Intl.NumberFormat("en-US");
 export function ThreadRow({ thread }: { thread: ThreadListItem }) {
   return (
     <article className={cn("thread-row group", thread.isUnread && "before:absolute before:inset-y-3 before:left-0 before:w-0.5 before:bg-category")}>
-      <UserAvatar seed={thread.avatarSeed} src={thread.avatarUrl} />
+      <UserAvatar userId={thread.creatorId} src={thread.avatarUrl} />
       <div className="min-w-0 py-0.5">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {thread.isPinned && <PinnedBadge />}
@@ -28,7 +28,7 @@ export function ThreadRow({ thread }: { thread: ThreadListItem }) {
           </Link>
         </div>
         <p className="mt-1 flex flex-wrap items-center gap-1.5 text-body-xs text-text-muted">
-          by <Link href={`/members/${thread.creator}`} className="font-semibold hover:text-text" style={{ color: thread.creatorAccent }}>{thread.creator}</Link>
+          by <Link href={`/${thread.creator}`} className="font-semibold hover:text-text" style={{ color: thread.creatorAccent }}>{thread.creator}</Link>
           <span aria-hidden="true">·</span>
           <span className="md:hidden">{numberFormatter.format(thread.replies)} replies</span>
           {thread.isSubscribed && <Bell className="size-3 text-yellow" aria-label="Subscribed" />}

@@ -10,7 +10,7 @@ const testThread: ThreadListItem = {
   title: "Persisted thread",
   type: "discussion",
   creator: "member",
-  avatarSeed: "M",
+  creatorId: "member-id",
   replies: 2,
   views: 0,
   latestReplyAt: "2026-09-12",

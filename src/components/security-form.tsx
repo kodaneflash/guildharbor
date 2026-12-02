@@ -99,7 +99,6 @@ export function SecurityForm({
             name="newPassword"
             type="password"
             autoComplete="new-password"
-            minLength={12}
             maxLength={128}
             required
           />
@@ -124,7 +123,7 @@ export function SecurityForm({
               <>
                 <p className="text-body-sm text-text-muted">
                   In your authenticator, add a time-based account named
-                  Outlaw using this setup key. Keep it private.
+                  OUTLAW using this setup key. Keep it private.
                 </p>
                 <code className="block break-all rounded border border-border p-3">
                   {new URL(uri).searchParams.get("secret")}

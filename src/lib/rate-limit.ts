@@ -5,7 +5,7 @@ import { Redis } from "@upstash/redis";
 
 import { env } from "@/lib/env";
 
-export type RateLimitName = "auth" | "registration" | "otp" | "thread" | "reply" | "reputation" | "vouch" | "message" | "report" | "search" | "upload" | "deposit" | "depositRefresh" | "checkout" | "fulfillment";
+export type RateLimitName = "shoutbox" | "auth" | "registration" | "otp" | "thread" | "reply" | "reputation" | "vouch" | "message" | "report" | "search" | "upload" | "deposit" | "depositRefresh" | "checkout" | "fulfillment";
 
 const limits: Record<RateLimitName, { count: number; window: `${number} ${"s" | "m" | "h" | "d"}` }> = {
   auth: { count: 5, window: "10 m" },
@@ -16,6 +16,7 @@ const limits: Record<RateLimitName, { count: number; window: `${number} ${"s" | 
   reputation: { count: 5, window: "1 d" },
   vouch: { count: 3, window: "1 d" },
   message: { count: 30, window: "1 m" },
+  shoutbox: { count: 20, window: "1 m" },
   report: { count: 10, window: "1 d" },
   search: { count: 60, window: "1 m" },
   upload: { count: 20, window: "1 h" },

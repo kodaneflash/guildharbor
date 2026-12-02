@@ -38,5 +38,5 @@ export const announcementInputSchema = z.object({
 export function announcementTelegramText(title: string, content: unknown, href: string) {
   const plain = extractPlainText(richTextDocumentSchema.parse(content));
   const excerpt = Array.from(plain).slice(0, 500).join("");
-  return `Outlaw Team announcement\n${title}\n\n${excerpt}\n\n${href}\nManage alerts in your account settings.`;
+  return `OUTLAW Team announcement\n${title}\n\n${excerpt}\n\n${href}\nManage alerts in your account settings.`;
 }

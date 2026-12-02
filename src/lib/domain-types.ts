@@ -10,7 +10,7 @@ export type ThreadListItem = {
   type: ThreadType;
   creator: string;
   creatorAccent?: string;
-  avatarSeed: string;
+  creatorId: string;
   avatarUrl?: string;
   replies: number;
   views: number;
@@ -30,7 +30,8 @@ export type ForumSummary = {
   accent: string;
   threadCount: number;
   postCount: number;
-  subforums?: string[];
+  subforums?: Array<{ name: string; slug: string }>;
+  latest?: { href: string; title: string; posterId: string | null; poster: string | null; avatar: string | null; at: string };
 };
 
 export type ForumCategory = {
@@ -41,12 +42,11 @@ export type ForumCategory = {
 };
 
 export type ProfileSummary = {
+  emailVerified: boolean;
   username: string;
   displayName: string;
   tagline: string;
-  avatarSeed: string;
   avatarUrl?: string;
-  initials: string;
   joined: string;
   lastSeen: string;
   uid: string;

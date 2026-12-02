@@ -1,17 +1,25 @@
+import { pageMetadata } from "@/lib/site-metadata";
 import { safeReturnPath } from "@/lib/return-path";
 import type { Metadata } from "next";
 
-import { FamilyWalletDemo } from "@/components/family-wallet/family-wallet-demo";
+import { OutlawLogin } from "@/components/outlaw/login";
 import {
   isDatabaseConfigured,
   isGoogleConfigured,
 } from "@/lib/env";
 
-export const metadata: Metadata = { title: "Sign in", robots: { index: false, follow: false } };
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  return {
+    ...pageMetadata("Sign in", "/sign-in"),
+    robots: { index: Object.keys(await searchParams).length === 0, follow: false },
+  };
+}
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ returnTo?: string }> }) {
   const returnTo = safeReturnPath((await searchParams).returnTo);
   return (
-    <FamilyWalletDemo
+    <OutlawLogin
       returnTo={returnTo}
       isConfigured={isDatabaseConfigured}
       isGoogleConfigured={isGoogleConfigured}

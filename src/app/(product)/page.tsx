@@ -1,33 +1,13 @@
-import Link from "next/link";
-import { Suspense } from "react";
+import ForumDirectory from "@/components/forum-directory";
 
-import { communityNotice } from "@/components/access-notice";
-import { HomeAnnouncements } from "@/components/home-announcements";
-import { RecentDrops } from "@/components/recent-drops";
-import { catalog, sellerWorkspaceHref } from "@/domains/commerce/commerce-service";
-import { requireMember } from "@/lib/session";
+import { pageMetadata } from "@/lib/site-metadata";
 
-async function HomeDiscovery() {
-  const [access, rows, sellerHref] = await Promise.all([
-    requireMember(), catalog({ sort: "newest" }), sellerWorkspaceHref(),
-  ]);
-  return <div className="space-y-8">
-      <aside className="surface flex flex-col justify-between gap-4 p-5 xl:ml-auto xl:w-76" aria-label="Seller discovery">
-        <h2 className="text-heading-md">Start selling on Outlaw</h2>
-        <Link className="button-secondary min-h-12 w-full rounded-xl" href={sellerHref}>Open a store</Link>
-      </aside>
-    <section aria-labelledby="recent-drops-heading" className="space-y-4">
-      <h2 id="recent-drops-heading" className="text-heading-xl">Recent Drops</h2>
-      <RecentDrops rows={rows} viewerId={access.user.id} />
-    </section>
-  </div>;
-}
+export const metadata = { ...pageMetadata("Forums", "/forums"), robots: { index: true, follow: true } };
 
-export default async function HomePage() {
-  const notice = await communityNotice();
-  if (notice) return notice;
-  return <div className="site-container space-y-6 py-6 sm:py-8">
-    <Suspense fallback={<div role="status" className="surface p-6 text-text-muted">Loading announcements…</div>}><HomeAnnouncements /></Suspense>
-    <Suspense fallback={<div role="status" className="surface p-6 text-text-muted">Loading recent drops…</div>}><HomeDiscovery /></Suspense>
-  </div>;
+export default function HomePage() {
+  return <>
+    <ForumDirectory showChat />
+    {/* <HomeAnnouncements /> */}
+    {/* <HomeDiscovery /> — seller discovery and Recent Drops */}
+  </>;
 }

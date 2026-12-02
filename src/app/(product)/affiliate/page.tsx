@@ -1,3 +1,12 @@
+import { ComingSoon } from "@/components/coming-soon";
+import { requireMember } from "@/lib/session";
+
+export default async function ReferralsPage() {
+  await requireMember();
+  return <ComingSoon page="Referrals" />;
+}
+
+/* Previous landing page, retained for launch.
 import { requireMember } from "@/lib/session";
 
 export default async function AffiliatePage() {
@@ -16,3 +25,4 @@ export default async function AffiliatePage() {
     </div>
   );
 }
+*/

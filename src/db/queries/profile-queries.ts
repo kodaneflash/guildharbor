@@ -1,17 +1,15 @@
 import "server-only";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { ReadDatabase } from "@/db/client";
 import { profiles, users } from "@/db/schema";
-import { requireMember } from "@/lib/session";
-import { communityMemberFilter } from "@/lib/community-access";
-import { availableForums } from "./community";
 
-export async function findPublicProfile(database: ReadDatabase, username: string) {
-  await requireMember();
-  const ids = (await availableForums()).map(({ forum }) => forum.id);
+
+
+
+export async function findPublicProfile(database: ReadDatabase, username: string, ids: number[]) {
   const visible = ids.length ? sql`t.forum_id in (${sql.join(ids.map(id => sql`${id}`), sql`, `)})` : sql`false`;
   const [profile] = await database.select({
-    userId: users.id, username: users.username, accountStatus: users.accountStatus,
+    userId: users.id, username: users.username, emailVerified: users.emailVerified,
     displayName: profiles.displayName, avatarUrl: profiles.avatarUrl,
     telegramHandle: sql<string | null>`case when ${profiles.showTelegram} then ${profiles.telegramHandle} else null end`,
     discordHandle: sql<string | null>`case when ${profiles.showDiscord} then ${profiles.discordHandle} else null end`,
@@ -23,6 +21,6 @@ export async function findPublicProfile(database: ReadDatabase, username: string
     vouchPositive: sql<number>`(select count(*)::int from vouches v join threads t on t.id = v.thread_id where v.recipient_id = ${users.id} and v.status = 'actioned' and v.rating = 'positive' and t.deleted_at is null and ${visible})`,
     vouchNeutral: sql<number>`(select count(*)::int from vouches v join threads t on t.id = v.thread_id where v.recipient_id = ${users.id} and v.status = 'actioned' and v.rating = 'neutral' and t.deleted_at is null and ${visible})`,
     vouchNegative: sql<number>`(select count(*)::int from vouches v join threads t on t.id = v.thread_id where v.recipient_id = ${users.id} and v.status = 'actioned' and v.rating = 'negative' and t.deleted_at is null and ${visible})`,
-  }).from(users).innerJoin(profiles, eq(profiles.userId, users.id)).where(and(eq(users.username, username), communityMemberFilter())).limit(1);
+  }).from(users).innerJoin(profiles, eq(profiles.userId, users.id)).where(and(eq(users.username, username), inArray(users.accountStatus, ["active", "pending_email"]), inArray(users.membershipStatus, ["pending", "approved"]))).limit(1);
   return profile ?? null;
 }

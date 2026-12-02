@@ -1236,3 +1236,10 @@ export const announcements = pgTable("announcements", {
   check("announcement_title_length", sql`char_length(btrim(${table.title})) between 1 and 160`),
   index("announcement_discovery_idx").on(table.pinned, table.publishedAt, table.id).where(sql`${table.removedAt} is null`),
 ]);
+
+export const shoutboxMessages = pgTable("shoutbox_messages", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  authorId: text("author_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  body: text("body").notNull(),
+  createdAt,
+}, table => [check("shoutbox_body_length", sql`char_length(${table.body}) between 1 and 500`)]);

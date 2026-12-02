@@ -13,7 +13,7 @@ const announcement = {
 };
 it("shows team identity, badges, publication date, and safe formatted content", () => {
   render(<AnnouncementCard announcement={announcement} />);
-  expect(screen.getByText("Outlaw Team")).toBeVisible();
+  expect(screen.getByText("OUTLAW Team")).toBeVisible();
   expect(screen.getByText("Pinned")).toBeVisible();
   expect(screen.getByText("Important")).toBeVisible();
   expect(screen.getByText("Sep 29, 2026")).toHaveAttribute("dateTime", "2026-09-30T02:00:00.000Z");

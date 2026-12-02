@@ -1,5 +1,7 @@
 "use client";
 
+import { postAuthPath } from "@/lib/return-path";
+
 import { LoaderCircle } from "lucide-react";
 import { useActionState, useState } from "react";
 
@@ -26,7 +28,7 @@ const copy: Record<
   },
   username: {
     title: "Choose your username",
-    description: "A unique username is required before entering Outlaw.",
+    description: "A unique username is required before entering OUTLAW.",
     submit: "Complete onboarding",
   },
   "two-factor": {
@@ -86,7 +88,7 @@ export function AccountFlowForm({
       window.location.assign(
         `/reset-password?email=${encodeURIComponent(email)}`,
       );
-    else window.location.assign(returnTo);
+    else window.location.assign(flow === "two-factor" ? postAuthPath(returnTo) : returnTo);
     return { error: false, message: "Request completed." };
   }
   const [state, action, pending] = useActionState(submit, initialState);
@@ -125,7 +127,6 @@ export function AccountFlowForm({
               name="password"
               type="password"
               autoComplete="new-password"
-              minLength={12}
               maxLength={128}
             />
           )}

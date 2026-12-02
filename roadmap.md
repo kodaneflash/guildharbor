@@ -1,4 +1,4 @@
-# Outlaw marketplace roadmap
+# OUTLAW marketplace roadmap
 
 **Source-audited 2026-09-29.** This file separates product requirements from current implementation. Sections 2–16 are the retained blueprint/acceptance requirements, not a claim that every listed feature or route exists. Sections 17–20 are the current source inventory and remaining work. Superseded chronological progress notes have been consolidated.
 
@@ -7,7 +7,7 @@ The working tree contains extensive uncommitted application, branding, financial
 ## 1. Current repository and reading order
 
 - Stack: Next.js 16.2.12 App Router, React 19.2.4, TypeScript, Tailwind 4, Better Auth, Drizzle/Neon, Bun, Vitest/PGlite and Playwright. Cache Components is disabled.
-- Product: authenticated marketplace/community; current brand is Outlaw. Guest product pages redirect to sign-in. Public registration is the default, not public browsing.
+- Product: authenticated marketplace/community; current brand is OUTLAW. Guest product pages redirect to sign-in. Public registration is the default, not public browsing.
 - Implemented pre-funding code includes forum/accounts, seller/catalog/cart review, messages/files, notifications, unfunded agreements, support and administration. Deployed-service acceptance remains open.
 - Finance: exact USDC ledger, disabled Direct Payments with a two-asset approval boundary, executable but gated checkout, protected buyer/manual seller delivery and scheduled internal seller hold settlement. Funded escrow and external withdrawals remain unavailable.
 - Actual deal URLs are under `/escrow`, not `/deals`. Primary navigation is Marketplace (`/`), Forum, Escrow. Current source has seller/member detail routes but no `/sellers` or `/members` directory page; `/rules` and `/escrow/how-it-works` pages are also absent.
@@ -63,7 +63,7 @@ All product routes below require eligible membership; owner, participant, and st
 
 Current primary navigation: **Marketplace, Forum, Escrow**. Seller discovery/detail requirements below do not imply a directory route currently exists. Account navigation contains messages, notifications, favorites, orders, settings, and role-appropriate seller/staff entry points.
 
-Reuse Outlaw’s semantic tokens and branding. Use a compact desktop header, accessible mobile navigation, responsive catalog cards, mobile filter sheets, and focused transaction detail pages. Do not reproduce STYX branding, advertising rails, product copy, or unsupported trust claims.
+Reuse OUTLAW’s semantic tokens and branding. Use a compact desktop header, accessible mobile navigation, responsive catalog cards, mobile filter sheets, and focused transaction detail pages. Do not reproduce STYX branding, advertising rails, product copy, or unsupported trust claims.
 
 Build essential responsiveness and WCAG 2.2 AA into every phase; later visual refinement is additional polish.
 
@@ -73,7 +73,7 @@ The eight attached images were available for inspection. The additional five-sta
 
 **MVP** means pre-funding release. **Paid** requires the financial milestone's implementation and acceptance gates; implementation authorization does not authorize activation.
 
-| Reference and evidence | Outlaw approach and domain | Phase | Acceptance |
+| Reference and evidence | OUTLAW approach and domain | Phase | Acceptance |
 |---|---|---|---|
 | Image 1: search, categories, filters, sorting, listing summaries, prices, availability, seller links | Catalog/filter components at `/marketplace`; separate commerce taxonomy, listing, and seller models | MVP | Published eligible listings are searchable and filterable; empty taxonomy works; all discovery requires authentication |
 | Image 1: favorites, messaging, purchase icons | Persistent favorites, seller conversation action, explicit payment-unavailable purchase treatment | MVP / Paid | Favorites survive reload; messages reach the intended seller; no apparent completed purchase before funding exists |
@@ -550,7 +550,7 @@ In addition:
 
 Sections 11–16 retain product requirements and acceptance criteria. They are not an implementation inventory and do not authorize deferred enhancements during the deposit-only work.
 
-Authentication-gated discovery is an intentional, explicit user requirement: guests must reach sign-in/sign-up before accessing marketplace, seller, community or other product pages. Preserve the necessary auth/recovery and machine-endpoint exceptions in section 2. “Public profile” means information shared with eligible members, never anonymous visitors. Additional seller-profile and walkthrough screenshots were not available for direct inspection in this recovery; the user's descriptions establish their requirements. No reattachment is necessary to implement these described capabilities. Preserve Outlaw's original UI design freedom.
+Authentication-gated discovery is an intentional, explicit user requirement: guests must reach sign-in/sign-up before accessing marketplace, seller, community or other product pages. Preserve the necessary auth/recovery and machine-endpoint exceptions in section 2. “Public profile” means information shared with eligible members, never anonymous visitors. Additional seller-profile and walkthrough screenshots were not available for direct inspection in this recovery; the user's descriptions establish their requirements. No reattachment is necessary to implement these described capabilities. Preserve OUTLAW's original UI design freedom.
 
 ## 12. Shopping cart and checkout
 
@@ -686,7 +686,7 @@ Test seller ownership, creative review, conflicting bookings, quote/rate changes
 
 ## 16. Expanded feature map and implementation acceptance additions
 
-This table complements every row of section 3; it does not claim inspection of unavailable images. “Described” means the user's supplied feature requirements, while “designed” identifies Outlaw implementation choices.
+This table complements every row of section 3; it does not claim inspection of unavailable images. “Described” means the user's supplied feature requirements, while “designed” identifies OUTLAW implementation choices.
 
 | Evidence/capability | Domain, routes/components | Timing | Acceptance |
 |---|---|---|---|

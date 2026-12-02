@@ -23,12 +23,12 @@ export async function PostCard({
       <div className="grid md:grid-cols-[238px_minmax(0,1fr)]">
         <aside className="border-b border-border bg-panel-raised p-5 md:border-b-0 md:border-r">
           <UserAvatar
-            seed={post.username ?? "?"}
+            userId={post.authorId}
             src={post.avatarUrl ?? undefined}
             size="lg"
           />
           <Link
-            href={`/members/${post.username}`}
+            href={`/${post.username}`}
             className="mt-3 block text-heading-md"
           >
             {post.username ?? "Deleted member"}
@@ -57,8 +57,8 @@ export async function PostCard({
             </p>
           )}
           <ResourceFiles purpose="post" resourceId={String(post.id)} />
-          {threadOpen && post.authorId === access.user.id && <ResourceUpload purpose="post" resourceId={String(post.id)} />}
-          <PostControls threadId={post.threadId} postId={post.id} text={post.plainText} updatedAt={post.updatedAt.toISOString()} canEdit={canEdit} />
+          {access.user.emailVerified && threadOpen && post.authorId === access.user.id && <ResourceUpload purpose="post" resourceId={String(post.id)} />}
+          {access.user.emailVerified && <PostControls threadId={post.threadId} postId={post.id} text={post.plainText} updatedAt={post.updatedAt.toISOString()} canEdit={canEdit} />}
         </div>
       </div>
     </article>

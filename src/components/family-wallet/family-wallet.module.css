@@ -8,7 +8,7 @@
   --family-muted: var(--text-muted);
   --family-blue: var(--primary);
   color: var(--family-text);
-  font-family: var(--font-open-runde);
+  font-family: var(--font-inter);
   font-size: 16px;
   font-weight: 400;
   line-height: 24px;

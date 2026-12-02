@@ -99,6 +99,8 @@ vi.mock("@/lib/email", () => ({
 }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit: vi.fn() }));
 
+import { sendShout } from "@/app/(product)/shoutbox-actions";
+import { GET as readChat } from "@/app/api/shoutbox/route";
 import { auth } from "@/lib/auth";
 import { isApprovedMember } from "@/lib/membership";
 import { createThreadAction } from "@/app/(product)/threads/new/actions";
@@ -110,6 +112,7 @@ import {
 } from "@/lib/session";
 import {
   communityThreads,
+  forumCategories,
   findThread,
   threadPosts,
 } from "@/db/queries/community";
@@ -158,6 +161,9 @@ async function register(username: string) {
     password,
   });
   expect(signup.response.status, JSON.stringify(signup.json)).toBe(200);
+  expect(signup.cookie).toContain("outlaw.session_token=");
+  expect(context.otps.has(email)).toBe(false);
+  await authRequest("/email-otp/send-verification-otp", { email, type: "email-verification" }, signup.cookie);
   const verify = await authRequest("/email-otp/verify-email", {
     email,
     otp: context.otps.get(email),
@@ -196,7 +202,7 @@ beforeAll(async () => {
   await pg.exec(
     `BEGIN; ${await readFile("drizzle/0002_private_forum.sql", "utf8")} COMMIT;`,
   );
-  for (const migration of ["0003_profile_preferences", "0004_commerce_foundation", "0005_notification_delivery", "0006_unfunded_deals_support", "0007_resource_file_scanning", "0008_deal_request_version"]) await pg.exec(await readFile(`drizzle/${migration}.sql`, "utf8"));
+  for (const migration of ["0003_profile_preferences", "0004_commerce_foundation", "0005_notification_delivery", "0006_unfunded_deals_support", "0007_resource_file_scanning", "0008_deal_request_version", "0019_community_shoutbox"]) await pg.exec(await readFile(`drizzle/${migration}.sql`, "utf8"));
   // auth is initialized at import; its mocked adapter accesses this database lazily.
   admin = await register("operator");
   member = await register("applicant");
@@ -375,6 +381,18 @@ describe.sequential(
         "FORBIDDEN",
       );
     });
+    it("shares chat across member sessions and rejects guest access", async () => {
+      asUser(member.cookie);
+      expect((await sendShout("  ")).error).toBeTruthy();
+      expect((await sendShout("x".repeat(501))).error).toBeTruthy();
+      expect((await sendShout("  Hello community  ")).error).toBeNull();
+      asUser(admin.cookie);
+      const response = await readChat(request("/api/shoutbox"));
+      expect(await response.json()).toEqual([expect.objectContaining({ body: "Hello community", username: "applicant" })]);
+      asUser();
+      expect((await readChat(request("/api/shoutbox"))).status).toBe(401);
+      await expect(sendShout("Guest post")).rejects.toThrow("FORBIDDEN");
+    });
     it("persists a newly published thread and replies through independent reads", async () => {
       asUser(member.cookie);
       created = await createThread({
@@ -410,6 +428,7 @@ describe.sequential(
         .insert(schema.forums)
         .values({
           categoryId: 1,
+          parentForumId: forumId,
           slug: "staff-room",
           title: "Staff room",
           isPrivate: true,
@@ -442,6 +461,28 @@ describe.sequential(
           })
         ).status,
       ).toBe(404);
+      expect(JSON.stringify(await forumCategories())).not.toContain("staff-room");
+
+      const [role] = await database.select().from(schema.userRoles).where(eq(schema.userRoles.userId, member.id));
+      const [grant] = await database.insert(schema.forumAccessRules)
+        .values({ forumId: privateForum.id, roleId: role.roleId, canRead: true }).returning();
+      try {
+        const directory = (await forumCategories()).flatMap(category => category.forums);
+        expect(directory.find(forum => forum.slug === "general")?.subforums).toContainEqual({ name: "Staff room", slug: "staff-room" });
+        expect(directory.find(forum => forum.slug === "staff-room")).toMatchObject({
+          threadCount: 1, postCount: 1, latest: { title: "Private staff discussion" },
+        });
+        await database.update(schema.users).set({ emailVerified: false }).where(eq(schema.users.id, member.id));
+        expect((await getAccess()).allowed).toBe(true);
+        const unverified = await forumCategories();
+        expect(JSON.stringify(unverified)).toContain("general");
+        expect(JSON.stringify(unverified)).not.toMatch(/staff-room|Private staff discussion/);
+        expect(await canAccessForum(forumId, "create")).toBe(false);
+        expect(await canAccessForum(forumId, "reply")).toBe(false);
+      } finally {
+        await database.update(schema.users).set({ emailVerified: true }).where(eq(schema.users.id, member.id));
+        await database.delete(schema.forumAccessRules).where(eq(schema.forumAccessRules.id, grant.id));
+      }
     });
     it("rejects reserved, missing and competing usernames at API and database boundaries", async () => {
       expect(

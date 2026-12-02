@@ -12,6 +12,9 @@ export async function memberApiAccess(request: Request) {
       { error: "Community access required." },
       { status: access.session ? 403 : 401, headers: privateHeaders },
     );
+  if (!access.user.emailVerified && !["GET", "HEAD"].includes(request.method)) {
+    return Response.json({ error: "Verify your email to use this action." }, { status: 403, headers: privateHeaders });
+  }
   if (
     !["GET", "HEAD"].includes(request.method) &&
     request.headers.get("origin") !== new URL(request.url).origin

@@ -3,10 +3,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { UserAvatar } from "@/components/user-avatar";
 export function AvatarUpload({
-  username,
+  userId,
   avatarUrl,
 }: {
-  username: string;
+  userId: string;
   avatarUrl?: string;
 }) {
   const router = useRouter();
@@ -73,7 +73,7 @@ export function AvatarUpload({
   return (
     <section className="surface space-y-4 p-6">
       <h2 className="text-heading-lg">Avatar</h2>
-      <UserAvatar seed={username} src={avatarUrl} size="lg" />
+      <UserAvatar userId={userId} src={avatarUrl} size="lg" />
       <label className="block text-body-sm">
         Choose an image
         <input

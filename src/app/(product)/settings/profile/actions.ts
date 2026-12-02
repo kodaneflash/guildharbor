@@ -10,6 +10,6 @@ export async function saveProfile(_: { message: string }, form: FormData) {
   if (!input.success) return { message: input.error.issues.map(issue => issue.message).join(" ") };
   const username = await updateProfilePreferences(input.data);
   revalidatePath("/", "layout");
-  revalidatePath(`/members/${username}`);
+  revalidatePath(`/${username}`);
   return { message: "Profile and preferences saved." };
 }

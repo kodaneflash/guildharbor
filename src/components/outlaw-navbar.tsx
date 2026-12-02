@@ -18,7 +18,7 @@ export async function signOut() {
 export async function OutlawNavbar() {
   const access = await getAccess();
   if (!access.allowed || !access.user?.username) {
-    return <OutlawNavbarClient isAuthenticated={Boolean(access.session)} signOutAction={access.session ? signOut : undefined} />;
+    return <OutlawNavbarClient userId={access.user?.id} avatarUrl={access.user?.image} signOutAction={access.session ? signOut : undefined} />;
   }
 
   const database = createReadDatabase();
@@ -28,7 +28,8 @@ export async function OutlawNavbar() {
   ]);
   return (
     <OutlawNavbarClient
-      isAuthenticated
+      userId={access.user.id}
+      avatarUrl={access.user.image}
       signOutAction={signOut}
       account={{
         username: access.user.username,

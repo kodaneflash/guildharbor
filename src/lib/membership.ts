@@ -23,3 +23,9 @@ export function isApprovedMember(
     eligibleMembershipStatuses(mode).includes(user.membershipStatus),
   );
 }
+
+export function canBrowseCommunity(user: MembershipUser | null, mode: CommunityAccessMode) {
+  if (!user || !usernameSchema.safeParse(user.username).success ||
+      !eligibleMembershipStatuses(mode).includes(user.membershipStatus)) return false;
+  return user.accountStatus === "active" || (!user.emailVerified && user.accountStatus === "pending_email");
+}

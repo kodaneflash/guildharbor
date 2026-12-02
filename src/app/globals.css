@@ -39,9 +39,9 @@
   --color-destructive: var(--danger);
   --color-input: var(--border-strong);
   --color-ring: var(--focus);
-  --font-sans: var(--font-open-runde);
-  --font-display: var(--font-open-runde);
-  --font-mono: ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-inter);
+  --font-mono: var(--font-inter);
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -51,8 +51,8 @@
 
 :root {
   color-scheme: dark;
-  --page: #080808;
-  --page-deep: #080808;
+  --page: #000;
+  --page-deep: #000;
   --panel: #121212;
   --panel-raised: #161616;
   --panel-strong: #232323;
@@ -74,7 +74,7 @@
   --orange: #e2a03f;
   --yellow: #ffd05f;
   --danger: #e7515a;
-  --focus: #89ceff;
+  --focus: #808080;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -104,7 +104,7 @@ body {
   overflow-x: hidden;
   background: var(--page);
   color: var(--text);
-  font-family: var(--font-open-runde);
+  font-family: var(--font-inter);
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.5;
@@ -155,7 +155,7 @@ body {
 }
 
 @utility font-display {
-  font-family: var(--font-open-runde);
+  font-family: var(--font-inter);
 }
 
 @utility text-display-xl {
@@ -335,18 +335,30 @@ summary:focus-visible {
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
 }
 
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/satoshi/Satoshi-Variable.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+.nav-primary-button,
+.forum-welcome {
+  font-family: "Satoshi", sans-serif;
+}
+
 .nav-primary-button {
-  min-height: 2.75rem;
-  border: 1px solid var(--primary);
-  border-radius: 9999px;
-  background: var(--primary);
-  padding-inline: 1.5rem;
-  color: var(--primary-foreground);
+  height: 2rem;
+  border-radius: 4px;
+  background: #c43a2a;
+  padding-inline: 0.75rem;
+  color: white;
+  white-space: nowrap;
+  user-select: none;
 }
 
 .nav-primary-button:hover {
-  border-color: var(--primary-hover);
-  background: var(--primary-hover);
+  background: rgb(196 58 42 / 90%);
 }
 
 .nav-secondary-button {
@@ -373,6 +385,14 @@ summary:focus-visible {
 .nav-icon-button:hover {
   background: var(--panel-strong);
   color: var(--text);
+}
+
+.forum-search-popup:has(input:focus-visible) {
+  border-color: var(--focus);
+}
+
+.forum-search-popup input:focus-visible {
+  outline: none;
 }
 
 .gh-navbar :where(a, button):focus-visible {
@@ -434,21 +454,6 @@ summary:focus-visible {
   padding: 12px 16px;
 }
 
-.forum-row {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 12px;
-  position: relative;
-  min-height: 88px;
-  align-items: center;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--panel);
-  padding: 14px 14px;
-  transition: border-color 150ms ease, background 150ms ease;
-}
-
-.forum-row:hover,
 .thread-row:hover {
   border-color: var(--border-strong);
   background: var(--panel-raised);
@@ -643,8 +648,7 @@ input[type="radio"] {
   background: var(--primary-hover);
 }
 
-.button-primary:active,
-.nav-primary-button:active {
+.button-primary:active {
   background: var(--primary-active);
   transform: scale(0.98);
 }
@@ -666,15 +670,6 @@ input[type="radio"] {
   }
 }
 
-@media (min-width: 1024px) {
-  .forum-row {
-    grid-template-columns: 48px minmax(0, 1fr) 92px 92px 310px;
-    min-height: 92px;
-    padding: 14px 18px;
-    gap: 16px;
-  }
-}
-
 @media (max-width: 1000px) {
   .site-container {
     width: calc(100% - 20px);
@@ -692,23 +687,8 @@ input[type="radio"] {
   }
 }
 
-/* Reserve the fixed navigation and device safe area, including footer links. */
-.product-shell {
-  padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
-}
-
-.product-bottom-navigation {
-  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
-}
-
 html {
-  scroll-padding-top: 6rem;
-  scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
-}
-
-@media (min-width: 64rem) {
-  .product-shell { padding-bottom: 0; }
-  html { scroll-padding-bottom: 1rem; }
+  scroll-padding-top: 4.5rem;
 }
 
 /* Scoped rich-text presentation for announcement cards. */
@@ -730,3 +710,25 @@ html {
 .announcement-content li + li { margin-top: 0.25rem; }
 .announcement-content blockquote { border-left: 2px solid var(--border-strong); padding-left: 1rem; }
 .announcement-content pre { overflow-x: auto; border-radius: 0.75rem; background: var(--page); padding: 1rem; }
+
+.forum-directory {
+  font-family: var(--font-inter);
+  width: min(1116px, calc(100% - 32px));
+  margin-inline: auto;
+  padding-block: 32px;
+}
+.forum-directory section { max-width: 796px; }
+.forum-directory section + section { margin-top: 36px; }
+.directory-label {
+  font: 700 11.52px/1.2 var(--font-inter);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #776d68;
+}
+.directory-panel { overflow: hidden; background: #000; border: 1px solid #191716; border-radius: 10px; }
+.directory-row { display: flex; gap: 16px; padding: 14px 16px; font-size: 14px; line-height: 20px; color: #a39892; overflow-wrap: anywhere; }
+.directory-row + .directory-row { border-top: 1px solid #191716; }
+.directory-row > img { width: 32px; height: 32px; flex: none; image-rendering: pixelated; margin-top: 1px; }
+.directory-title { font-size: 16.8px; line-height: 1.6; font-weight: 700; color: #f7f2ec; text-underline-offset: 4px; }
+.directory-row:hover .directory-title, .directory-title:focus-visible { color: #efa681; text-decoration: underline; }
+.directory-count { font-size: 12px; line-height: 16px; color: #776d68; font-variant-numeric: tabular-nums; }

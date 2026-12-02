@@ -1,7 +1,9 @@
+import { getAccess } from "@/lib/session";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { notFound } from "next/navigation";
+import { UserAvatar } from "@/components/user-avatar";
 import Link from "next/link";
-import { communityNotice } from "@/components/access-notice";
+
 import { ThreadRow } from "@/components/thread-row";
 import { resolvePublicProfile } from "@/db/resolve-profile";
 import { availableForums, communityThreads, pageNumber } from "@/db/queries/community";
@@ -15,8 +17,7 @@ export default async function MemberSection({
   params: Promise<{ username: string; section: string }>;
   searchParams: Promise<{ page?: string }>;
 }) {
-  const notice = await communityNotice();
-  if (notice) return notice;
+
   const { username, section } = await params;
   const page = pageNumber((await searchParams).page);
   let hasMore = false;
@@ -34,9 +35,12 @@ export default async function MemberSection({
   const profile = await resolvePublicProfile(username);
   if (!profile) notFound();
   const database = createReadDatabase();
-  const ids = (await availableForums()).map(({ forum }) => forum.id);
+  const { allowed } = await getAccess();
+  const ids = allowed ? (await availableForums()).map(({ forum }) => forum.id) : [];
   let content;
-  if (section === "threads" || section === "activity") {
+  if (!allowed) content = <Link className="button-primary" href={`/sign-in?returnTo=${encodeURIComponent(`/${profile.username}/${section}`)}`}>Sign in to view member activity</Link>;
+  else if (!ids.length && section !== "about") content = <p>No visible activity.</p>;
+  else if (section === "threads" || section === "activity") {
     const rows = await communityThreads({ creatorId: profile.uid, page });
     hasMore = rows.length === 30;
     content = rows.length ? (
@@ -134,7 +138,8 @@ export default async function MemberSection({
   }
   return (
     <div className="site-container space-y-5 py-8">
-      <Link href={`/members/${profile.username}`} className="text-category">
+      <Link href={`/${profile.username}`} className="inline-flex items-center gap-2 text-category">
+        <UserAvatar userId={profile.uid} src={profile.avatarUrl} size="sm" />
         {profile.displayName}
       </Link>
       <h1 className="text-display-sm capitalize">{section}</h1>

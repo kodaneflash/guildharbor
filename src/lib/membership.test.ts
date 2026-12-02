@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isApprovedMember } from "@/lib/membership";
+import { canBrowseCommunity, isApprovedMember } from "@/lib/membership";
 const user = {
   emailVerified: true,
   username: "member",
@@ -52,4 +52,13 @@ describe.each(["public", "private"] as const)("%s membership mode", (mode) => {
   it.each(["rejected", "unknown"])("denies %s memberships", (membershipStatus) => {
     expect(isApprovedMember({ ...user, membershipStatus }, mode)).toBe(false);
   });
+});
+
+it("lets an unverified public registrant browse while retaining verified-member write checks", () => {
+  const pending = { ...user, accountStatus: "pending_email", emailVerified: false, membershipStatus: "pending" };
+  expect(canBrowseCommunity(pending, "public")).toBe(true);
+  expect(isApprovedMember(pending, "public")).toBe(false);
+  expect(canBrowseCommunity(pending, "private")).toBe(false);
+  expect(canBrowseCommunity({ ...pending, membershipStatus: "rejected" }, "public")).toBe(false);
+  expect(canBrowseCommunity({ ...pending, accountStatus: "suspended" }, "public")).toBe(false);
 });

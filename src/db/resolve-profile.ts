@@ -1,39 +1,28 @@
+import { cache } from "react";
 import { viewerTimezone } from "@/lib/viewer-timezone";
-import { communityMemberFilter } from "@/lib/community-access";
+
 import "server-only";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { createReadDatabase } from "@/db/client";
 import { findPublicProfile } from "@/db/queries/profile-queries";
 import { availableForums } from "@/db/queries/community";
 import {
-  users,
   groups,
   userGroups,
   badges,
   userBadges,
   threads,
 } from "@/db/schema";
-import { requireMember } from "@/lib/session";
+import { getAccess } from "@/lib/session";
 import type { ProfileSummary } from "@/lib/domain-types";
-export async function resolvePublicProfile(
+export const resolvePublicProfile = cache(async (
   username: string,
-): Promise<ProfileSummary | null> {
-  await requireMember();
+): Promise<ProfileSummary | null> => {
+  const access = await getAccess();
   const database = createReadDatabase();
-  const profile = await findPublicProfile(database, username);
-  if (!profile || profile.accountStatus !== "active") return null;
-  const [approved] = await database
-    .select({ id: users.id })
-    .from(users)
-    .where(
-      and(
-        eq(users.id, profile.userId),
-        communityMemberFilter(),
-      ),
-    )
-    .limit(1);
-  if (!approved) return null;
-  const forumIds = (await availableForums()).map(({ forum }) => forum.id);
+  const forumIds = access.allowed ? (await availableForums()).map(({ forum }) => forum.id) : [];
+  const profile = await findPublicProfile(database, username, forumIds);
+  if (!profile) return null;
   const [groupRows, badgeRows, activity] = await Promise.all([
     database
       .select({ name: groups.name, description: groups.description })
@@ -67,14 +56,13 @@ export async function resolvePublicProfile(
   ]);
   const handle = profile.username;
   if (!handle) return null;
-  const timeZone = await viewerTimezone();
+  const timeZone = access.allowed ? await viewerTimezone() : "UTC";
   return {
     username: handle,
+    emailVerified: profile.emailVerified,
     displayName: profile.displayName || handle,
     tagline: "Community member",
-    avatarSeed: handle,
     avatarUrl: profile.avatarUrl ?? undefined,
-    initials: handle.slice(0, 2).toUpperCase(),
     joined: profile.joinedAt.toLocaleDateString("en-US", { timeZone }),
     lastSeen:
       profile.lastSeenAt ? new Date(profile.lastSeenAt).toLocaleString("en-US", { timeZone }) : "Not shared",
@@ -105,7 +93,7 @@ export async function resolvePublicProfile(
       detail: thread.createdAt.toLocaleDateString("en-US", { timeZone }),
       href: `/threads/${thread.id}/${thread.slug}`,
     })),
-    about: profile.bio,
-    signature: profile.signature,
+    about: access.allowed ? profile.bio : "",
+    signature: access.allowed ? profile.signature : null,
   };
-}
+});

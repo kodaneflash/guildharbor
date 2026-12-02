@@ -26,12 +26,12 @@ const profileTabs = [
   ["Vouches", "/vouches"],
 ] as const;
 
-export function ProfilePage({ profile, viewerId }: { profile: ProfileSummary; viewerId: string }) {
+export function ProfilePage({ profile, viewerId, showMemberText = true }: { profile: ProfileSummary; viewerId?: string; showMemberText?: boolean }) {
   return (
     <div className="site-container space-y-6 py-8 sm:py-10">
       <Breadcrumbs
         items={[
-          { label: "Outlaw", href: "/" },
+          { label: "OUTLAW", href: "/" },
           { label: profile.username },
         ]}
       />
@@ -41,7 +41,7 @@ export function ProfilePage({ profile, viewerId }: { profile: ProfileSummary; vi
         <div className="relative flex min-h-[230px] flex-col justify-end gap-5 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-8">
           <div className="flex items-end gap-4 sm:gap-6">
             <UserAvatar
-              seed={profile.avatarSeed}
+              userId={profile.uid}
               src={profile.avatarUrl}
               eager
               size="xl"
@@ -52,10 +52,10 @@ export function ProfilePage({ profile, viewerId }: { profile: ProfileSummary; vi
                 <h1 className="truncate text-display-sm text-text sm:text-display-lg">
                   {profile.displayName}
                 </h1>
-                <BadgeCheck
+                {profile.emailVerified && <BadgeCheck
                   className="size-6 fill-cyan text-page"
                   aria-label="Email verified"
-                />
+                />}
               </div>
               <p className="mt-2 text-body-sm font-semibold text-text-secondary">
                 {profile.tagline}
@@ -87,7 +87,7 @@ export function ProfilePage({ profile, viewerId }: { profile: ProfileSummary; vi
         {profileTabs.map(([label, suffix]) => (
           <Link
             key={label}
-            href={`/members/${profile.username}${suffix}`}
+            href={`/${profile.username}${suffix}`}
             className={cn(
               "shrink-0 rounded-xl px-3 py-2 text-body-sm font-medium text-text-muted hover:bg-panel-raised hover:text-text",
               label === "Overview" && "bg-panel-strong text-text",
@@ -98,12 +98,12 @@ export function ProfilePage({ profile, viewerId }: { profile: ProfileSummary; vi
         ))}
       </nav>
 
-      <ProfileOverview profile={profile} />
+      <ProfileOverview profile={profile} showMemberText={showMemberText} />
     </div>
   );
 }
 
-function ProfileOverview({ profile }: { profile: ProfileSummary }) {
+function ProfileOverview({ profile, showMemberText }: { profile: ProfileSummary; showMemberText: boolean }) {
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)_310px]">
       <aside className="space-y-3">
@@ -188,6 +188,7 @@ function ProfileOverview({ profile }: { profile: ProfileSummary }) {
             ))}
           </div>
         </section>
+        {showMemberText ? <>
         <section className="surface p-5 sm:p-6">
           <h2 className="text-heading-md text-text">About</h2>
           <p className="mt-4 text-body-sm leading-7 text-text-secondary">
@@ -195,6 +196,7 @@ function ProfileOverview({ profile }: { profile: ProfileSummary }) {
           </p>
         </section>
         <section className="surface p-5 sm:p-6"><h2 className="text-heading-md text-text">Signature</h2><div className="prose-forum mt-4">{renderRichText(profile.signature)}</div></section>
+        </> : <Link className="button-secondary" href={`/sign-in?returnTo=${encodeURIComponent(`/${profile.username}`)}`}>Sign in to read this member’s bio and signature</Link>}
       </div>
 
       <aside className="space-y-4">

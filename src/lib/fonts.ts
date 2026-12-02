@@ -1,27 +1,11 @@
 import localFont from "next/font/local";
 
-export const openRunde = localFont({
-  src: [
-    {
-      path: "../../public/family-wallet/open-runde-regular.woff",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../../public/family-wallet/open-runde-medium.woff",
-      weight: "500",
-      style: "normal",
-    },
-    {
-      path: "../../public/family-wallet/open-runde-semibold.woff",
-      weight: "600",
-      style: "normal",
-    },
-  ],
-  variable: "--font-open-runde",
+export const interVariable = localFont({
+  src: "../../public/fonts/inter/InterVariable.woff2",
+  weight: "100 900",
+  variable: "--font-inter",
   display: "swap",
   fallback: ["Arial", "sans-serif"],
-  preload: true,
 });
 
 interface TypographyScale {

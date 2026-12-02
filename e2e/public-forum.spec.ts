@@ -1,14 +1,12 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test("guest reaches sign-in with a prominent registration link and safe return destination", async ({ page }) => {
-  await page.goto("/");
-  await expect(page).toHaveURL(/\/sign-in\?returnTo=%2F$/);
-  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Create an account" })).toHaveAttribute("href", "/sign-up?returnTo=%2F");
+test("guests can browse the forum directory", async ({ page }) => {
+  await page.goto("/forums");
+  await expect(page.getByRole("heading", { name: "Forums", exact: true })).toBeVisible();
 });
-test("all product documents redirect guests before loading content", async ({ request }) => {
-  for (const path of ["/", "/forums", "/forums/general", "/threads/1/known-title", "/search?q=secret", "/members", "/members/some-member", "/members/some-member/posts", "/notifications", "/messages", "/settings/profile", "/settings/security", "/threads/new", "/admin/registrations", "/admin/forums", "/moderation/reports", "/marketplace", "/cart", "/checkout", "/sellers/trusted", "/sellers/example/reviews", "/account/wallet", "/seller/advertising", "/deals", "/support", "/privacy"]) {
+test("private product documents redirect guests before loading content", async ({ request }) => {
+  for (const path of ["/search?q=secret", "/members", "/notifications", "/messages", "/settings/profile", "/settings/security", "/threads/new", "/admin/registrations", "/admin/forums", "/moderation/reports", "/marketplace", "/cart", "/checkout", "/sellers/trusted", "/sellers/example/reviews", "/account/wallet", "/seller/advertising", "/deals", "/support", "/privacy"]) {
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status(), path).toBe(307);
     const location = new URL(response.headers().location, response.url());

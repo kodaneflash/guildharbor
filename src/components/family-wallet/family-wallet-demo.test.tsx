@@ -117,7 +117,7 @@ describe("Family Wallet sign-in", () => {
     await waitFor(() => expect(signInEmail).toHaveBeenCalledWith({
       email: "member@example.com",
       password: "correct-password",
-      callbackURL: "/account/orders",
+      callbackURL: "/welcome?login=1&returnTo=%2Faccount%2Forders",
     }));
     expect(screen.queryByText("Signed in.")).not.toBeInTheDocument();
   });
@@ -170,7 +170,7 @@ describe("Family Wallet sign-in", () => {
     fireEvent.click(continueButton);
     await waitFor(() => expect(signInSocial).toHaveBeenCalledWith({
       provider: "google",
-      callbackURL: "/onboarding/username?returnTo=%2Faccount%2Forders",
+      callbackURL: "/welcome?login=1&returnTo=%2Faccount%2Forders",
       newUserCallbackURL: "/onboarding/username?returnTo=%2Faccount%2Forders",
       errorCallbackURL: "/sign-in?error=oauth",
       fetchOptions: { headers: { "x-turnstile-token": "verified-token" } },

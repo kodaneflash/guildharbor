@@ -20,7 +20,7 @@ export function RecentDrops({ rows, viewerId }: { rows: Awaited<ReturnType<typeo
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent px-4 pb-4 pt-12 text-white">
             <h3 className="break-words text-heading-lg"><Link className="hover:underline" href={`/marketplace/${listing.id}/${listing.slug}`}>{listing.title}</Link></h3>
             <Link href={`/sellers/${username}`} className="mt-2 flex min-w-0 items-center gap-2 text-body-sm text-white/90 hover:underline">
-              <UserAvatar seed={sellerName} src={sellerAvatar ?? undefined} size="sm" />
+              <UserAvatar userId={listing.sellerId} src={sellerAvatar ?? undefined} size="sm" />
               <span className="truncate">by {sellerName}</span>
             </Link>
           </div>

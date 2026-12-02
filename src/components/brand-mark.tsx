@@ -7,12 +7,12 @@ export function BrandMark({ compact = false, className }: { compact?: boolean; c
   return (
     <Link
       href="/"
-      aria-label="Outlaw home"
+      aria-label="OUTLAW home"
       className={cn("inline-flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-focus", className)}
     >
-      <Image src="/outlaw-mark.svg" alt="" width={76} height={46} priority />
+      <Image src="/outlaw-logo.png" alt="" width={60} height={46} priority />
       {!compact && (
-        <span className="hidden text-body-sm font-semibold tracking-[0.16em] text-text-secondary xl:block">
+        <span className="text-body-sm font-semibold tracking-[0.16em] text-text-secondary">
           OUTLAW
         </span>
       )}

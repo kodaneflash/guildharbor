@@ -26,7 +26,7 @@ export default async function ProfileSettingsPage() {
             Your profile is visible to community members.
           </p>
           <AvatarUpload
-            username={access.user.username!}
+            userId={access.user.id}
             avatarUrl={profile.avatarUrl ?? undefined}
           />
           <p className="text-body-sm">Verified email: {access.user.email}</p>
